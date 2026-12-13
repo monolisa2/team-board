@@ -141,7 +141,7 @@ function login(){
   LS.setItem('hrb_rem',$('rem').checked?'1':'0');
   store().setItem('hrb_pw',pw);LS.setItem('hrb_nm',S.nm);
   $('login').style.display='none';$('app').style.display='block';setItems(r);
- },function(e){$('go').disabled=false;$('lerr').textContent=String(e.message||e).indexOf('AUTH')>=0?'비밀번호가 맞지 않아요.':'오류 : '+(e.message||e)});
+ },function(e){$('go').disabled=false;var au=String(e.message||e).indexOf('AUTH')>=0;if(au){LS.removeItem('hrb_pw');SS.removeItem('hrb_pw');$('pw').value=''}$('app').style.display='none';$('login').style.display='block';$('lerr').textContent=au?'비밀번호가 맞지 않거나 바뀌었어요. 새 비밀번호를 넣어 주세요.':'오류 : '+(e.message||e)});
 }
 function logout(msg){LS.removeItem('hrb_pw');SS.removeItem('hrb_pw');S.pw='';$('app').style.display='none';$('login').style.display='block';$('lerr').textContent=msg||'';closeEd()}
 
