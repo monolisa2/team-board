@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>인사관리실 일정 보드</title>
+<style>
+:root{--bg:#141414;--fg:#f5f5f5;--mu:rgba(245,245,245,.62);--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.1);--bd:rgba(255,255,255,.15);--c-n:#38bdf8;--c-p:#2dd4bf;--c-a:#c084fc;--c-b:#a3e635;--c-c:#fb7185;--c-e:#a1a1aa;--warn:#fbbf24;--ok:#34d399;--acc:#7FBF31;--danger:#f87171}
+@media (prefers-color-scheme: light){:root{--bg:#ffffff;--fg:#111111;--mu:#555555;--card:#f4f4f5;--card2:#e9e9ec;--bd:#d4d4d8;--c-n:#0284c7;--c-p:#0d9488;--c-a:#9333ea;--c-b:#4d7c0f;--c-c:#e11d48;--c-e:#71717a;--warn:#b45309;--ok:#059669;--danger:#dc2626}}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--fg);font:14px/1.5 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+body{margin:0 auto;max-width:860px;padding:20px 16px 80px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{padding:7px 12px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer;font-size:13px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}
+.btn.dan{color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=date],input[type=password],select,textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card)}
+textarea{min-height:64px;resize:vertical}
+label.f{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.hd h1{font-size:22px;margin:0;letter-spacing:-.02em}
+.hd .s{font-size:12px;color:var(--mu)}
+.hd .acts{display:flex;gap:6px;flex-wrap:wrap}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:16px}
+.sum .l{font-size:11px;color:var(--mu)}
+.sum .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sum .x{font-size:12px;color:var(--mu)}
+.bar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.seg{display:flex;gap:4px;margin:6px 0 12px;background:var(--card);padding:4px;border-radius:10px;width:max-content}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:7px;cursor:pointer;color:var(--mu)}
+.seg button.on{background:var(--card2);color:var(--fg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--bd);background:transparent;color:var(--mu);cursor:pointer}
+.chip.on{background:var(--card2);color:var(--fg);border-color:transparent}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.month{font-size:12px;color:var(--mu);margin:18px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+.today{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--acc);margin:6px 0;font-weight:600}
+.today:after{content:"";flex:1;height:1px;background:var(--acc)}
+.row{display:grid;grid-template-columns:64px 20px 1fr;gap:10px}
+.date{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;padding-top:10px;text-align:right}
+.date small{display:block;font-weight:400;font-size:11px;color:var(--mu)}
+.rail{position:relative}
+.rail:before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--bd)}
+.dot{position:absolute;left:4px;top:14px;width:12px;height:12px;border-radius:50%}
+.card{padding:9px 10px;margin:3px 0;border-radius:10px;cursor:pointer;display:grid;grid-template-columns:26px 1fr;gap:8px}
+.card:hover{background:var(--card)}
+.card.add{border:1px dashed var(--bd)}
+.card.done .t,.card.done .sub{color:var(--mu);text-decoration:line-through}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);background:transparent;cursor:pointer;margin-top:2px;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#111}
+.k{font-size:11px;color:var(--mu)}
+.t{font-size:14px;font-weight:600}
+.sub{font-size:12px;color:var(--mu);margin-top:2px;white-space:pre-wrap}
+.warn{font-size:12px;margin-top:4px;color:var(--warn);white-space:pre-wrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--fg)}
+.lastmemo{font-size:12px;margin-top:4px;color:var(--fg);opacity:.85;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:center;vertical-align:middle}
+th{font-size:12px;color:var(--mu);font-weight:600;background:var(--card)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
+.st{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card2)}
+.st.ok{background:var(--ok);color:#111}.st.no{background:var(--danger);color:#111}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:10}
+.modal.on{display:flex}
+.panel{background:var(--bg);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:720px;padding:18px}
+.panel h2{font-size:18px;margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.sec{margin-top:18px;padding-top:12px;border-top:1px solid var(--bd)}
+.sec h3{font-size:14px;margin:0 0 8px}
+.memo{padding:8px 10px;border-radius:8px;background:var(--card);margin-bottom:6px;font-size:13px;white-space:pre-wrap;position:relative}
+.memo .m{font-size:11px;color:var(--mu);margin-bottom:2px}
+.memo .x{position:absolute;right:6px;top:4px;border:0;background:transparent;color:var(--mu);cursor:pointer}
+.trow{display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1.6fr 30px;gap:6px;margin-bottom:6px}
+.trow input,.trow select{padding:6px 8px}
+.foot{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.chkl{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:12px}
+.login{max-width:360px;margin:12vh auto 0}
+.err{color:var(--danger);font-size:13px;margin-top:8px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:20}
+.empty{color:var(--mu);font-size:13px;padding:20px 0}
+@media (max-width:560px){.trow{grid-template-columns:1fr 1fr}.trow .w{grid-column:1 / -1}}
+</style></head><body>
+
+<div id="login" class="login" style="display:none">
+ <h1 style="font-size:20px;margin:0 0 4px">인사관리실 일정 보드</h1>
+ <div class="s" style="font-size:12px;color:var(--mu);margin-bottom:16px">관계자 전용</div>
+ <label class="f">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
+ <label class="f">이름 (수정 기록에 표시)</label><input id="nm" type="text" placeholder="예 : 신민철">
+ <label class="chkl"><input id="rem" type="checkbox"> 이 기기에서 기억하기</label>
+ <div style="margin-top:14px"><button class="btn pri" id="go" style="width:100%">들어가기</button></div>
+ <div class="err" id="lerr"></div>
+</div>
+
+<div id="app" style="display:none">
+ <div class="hd">
+  <div><h1>인사관리실 일정 보드</h1><div class="s" id="sync">불러오는 중</div></div>
+  <div class="acts"><button class="btn pri" id="addBtn">+ 일정 추가</button><button class="btn" id="refBtn">새로고침</button><button class="btn" id="outBtn">나가기</button></div>
+ </div>
+ <div class="sum" id="sum"></div>
+ <div class="seg" id="seg"><button data-v="t" class="on">일정</button><button data-v="p">대상자</button></div>
+ <div class="chips" id="chips"></div>
+ <div id="list"></div>
+</div>
+
+<div class="modal" id="modal"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var MEM={};function mkS(n){try{var s=window[n];s.setItem('__t','1');s.removeItem('__t');return s}catch(e){return {getItem:function(k){return MEM[n+k]==null?null:MEM[n+k]},setItem:function(k,v){MEM[n+k]=String(v)},removeItem:function(k){delete MEM[n+k]}}}}
+var LS=mkS('localStorage'),SS=mkS('sessionStorage');
+var API_URL='https://script.google.com/macros/s/AKfycbw-N_O1SWGqZUhCtZf7R5Yz6tCldr4q4Sq947_3Q0I9OJjQlmkMp4SSIKyBtq08XeBXxw/exec';
+function rpc(fn,args,ok,fail){
+ if(window.google&&google.script&&google.script.run){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);r[fn].apply(r,args);return}
+ fetch(API_URL,{method:'POST',body:JSON.stringify({fn:fn,pw:args[0],args:args.slice(1)})}).then(function(r){return r.json()}).then(function(j){if(j.error)fail({message:j.error});else ok(j.result)}).catch(function(e){fail({message:'연결 오류 : '+(e&&e.message||e)})});
+}
+var TR={n:{l:'공지·제도',c:'--c-n'},p:{l:'평가·보상',c:'--c-p'},a:{l:'1차',c:'--c-a'},b:{l:'2차',c:'--c-b'},c:{l:'3차',c:'--c-c'},e:{l:'기타',c:'--c-e'}};
+var ST=['대상','면담 예정','면담 완료','수락','거절','보류','승인 완료','퇴사 완료'];
+var WD=['일','월','화','수','목','금','토'];
+var S={pw:'',nm:'',items:[],view:'t',f:'all',pf:'all',open:null,busy:false};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function md(d){if(!d)return '';var p=d.split('-');return (+p[1])+'/'+(+p[2])}
+function wd(d){if(!d)return '';var p=d.split('-');return WD[new Date(+p[0],+p[1]-1,+p[2]).getDay()]}
+function todayStr(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
+function nowStr(){var t=new Date();return todayStr()+' '+('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},1800)}
+function store(){return LS.getItem('hrb_rem')==='1'?LS:SS}
+function call(fn,args,ok){
+ S.busy=true;
+ rpc(fn,[S.pw].concat(args||[]),function(res){S.busy=false;ok&&ok(res)},function(e){S.busy=false;var m=String(e&&e.message||e);
+  if(m.indexOf('AUTH')>=0){logout('비밀번호가 맞지 않거나 바뀌었어요.')}else{toast('오류 : '+m)}});
+}
+function sortItems(){S.items.sort(function(a,b){return (a.date||'').localeCompare(b.date||'')||(a.created||'').localeCompare(b.created||'')})}
+function setItems(list){S.items=list||[];sortItems();$('sync').textContent='마지막 동기화 '+nowStr().slice(5)+' · '+(S.nm||'')+' 접속';render();if(S.open)renderEditor()}
+function load(){call('list',[],function(r){setItems(r)})}
+
+function login(){
+ var pw=$('pw').value.trim(),nm=$('nm').value.trim();if(!pw){$('lerr').textContent='비밀번호를 입력해 주세요.';return}
+ $('go').disabled=true;$('lerr').textContent='';
+ rpc('list',[pw],function(r){
+  $('go').disabled=false;S.pw=pw;S.nm=nm||'이름 없음';
+  LS.setItem('hrb_rem',$('rem').checked?'1':'0');
+  store().setItem('hrb_pw',pw);LS.setItem('hrb_nm',S.nm);
+  $('login').style.display='none';$('app').style.display='block';setItems(r);
+ },function(e){$('go').disabled=false;$('lerr').textContent=String(e.message||e).indexOf('AUTH')>=0?'비밀번호가 맞지 않아요.':'오류 : '+(e.message||e)});
+}
+function logout(msg){LS.removeItem('hrb_pw');SS.removeItem('hrb_pw');S.pw='';$('app').style.display='none';$('login').style.display='block';$('lerr').textContent=msg||'';closeEd()}
+
+function summary(){
+ var it=S.items,t=todayStr(),done=it.filter(function(x){return x.done}).length,warn=it.filter(function(x){return x.warn&&!x.done}).length;
+ var next=it.filter(function(x){return !x.done&&x.date>=t})[0];
+ var ppl=[];it.forEach(function(x){(x.targets||[]).forEach(function(p){if(p.name)ppl.push(p)})});
+ var pct=it.length?Math.round(done/it.length*100):0;
+ $('sum').innerHTML='<div><div class="l">진행률</div><div class="v">'+pct+'%</div><div class="x">'+done+' / '+it.length+' 완료</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+ '<div><div class="l">다음 일정</div><div class="v">'+(next?md(next.date)+' ('+wd(next.date)+')':'-')+'</div><div class="x">'+(next?esc(next.title):'남은 일정 없음')+'</div></div>'+
+ '<div><div class="l">미해결 주의</div><div class="v" style="color:var(--warn)">'+warn+'건</div><div class="x">완료 처리하면 빠짐</div></div>'+
+ '<div><div class="l">등록된 대상자</div><div class="v">'+ppl.length+'명</div><div class="x">수락 '+ppl.filter(function(p){return p.status==='수락'||p.status==='승인 완료'||p.status==='퇴사 완료'}).length+' · 거절 '+ppl.filter(function(p){return p.status==='거절'}).length+'</div></div>';
+}
+function chips(){
+ var c=$('chips'),h='';
+ if(S.view==='t'){
+  var ks=[['all','전체'],['open','미완료'],['warn','주의만']];Object.keys(TR).forEach(function(k){ks.push([k,TR[k].l])});
+  ks.forEach(function(k){h+='<button class="chip'+(S.f===k[0]?' on':'')+'" data-f="'+k[0]+'">'+(TR[k[0]]?'<i style="background:var('+TR[k[0]].c+')"></i>':'')+k[1]+'</button>'});
+ }else{
+  var ps=[['all','전체']];ST.forEach(function(s){ps.push([s,s])});
+  ps.forEach(function(k){h+='<button class="chip'+(S.pf===k[0]?' on':'')+'" data-p="'+k[0]+'">'+k[1]+'</button>'});
+ }
+ c.innerHTML=h;
+}
+function render(){summary();chips();if(S.view==='t')renderT();else renderP()}
+function renderT(){
+ var L=$('list'),h='',m='',t=todayStr(),tdone=false;
+ var it=S.items.filter(function(x){if(S.f==='all')return true;if(S.f==='open')return !x.done;if(S.f==='warn')return !!x.warn;return x.track===S.f});
+ if(!it.length){L.innerHTML='<div class="empty">해당하는 일정이 없어요.</div>';return}
+ it.forEach(function(x){
+  var mm=(x.date||'').slice(0,7);
+  if(!tdone&&x.date>=t){tdone=true;if(mm!==m){m=mm;h+='<div class="month">'+mm.slice(0,4)+'년 '+(+mm.slice(5))+'월</div>'}h+='<div class="today">오늘 '+md(t)+' ('+wd(t)+')</div>'}
+  if(mm!==m){m=mm;h+='<div class="month">'+mm.slice(0,4)+'년 '+(+mm.slice(5))+'월</div>'}
+  var tr=TR[x.track]||TR.e,tg=[];
+  if((x.memos||[]).length)tg.push('메모 '+x.memos.length);if((x.targets||[]).length)tg.push('대상자 '+x.targets.length+'명');
+  var lm=(x.memos||[]).length?x.memos[x.memos.length-1]:null;
+  h+='<div class="row"><div class="date">'+md(x.date)+(x.end?'<small>~ '+md(x.end)+'</small>':'')+'<small>'+wd(x.date)+'</small></div>'+
+  '<div class="rail"><span class="dot" style="'+(x.add?'border:2px dashed var('+tr.c+');background:transparent':'background:var('+tr.c+')')+'"></span></div>'+
+  '<div class="card'+(x.add?' add':'')+(x.done?' done':'')+'" data-id="'+x.id+'"><button class="ck'+(x.done?' on':'')+'" data-ck="'+x.id+'" title="완료 처리">'+(x.done?'✓':'')+'</button><div>'+
+  '<div class="k">'+tr.l+(x.add?' · 추가 제안':'')+(x.done?' · 완료 '+md((x.doneAt||'').slice(0,10))+(x.doneBy?' '+esc(x.doneBy):''):'')+'</div>'+
+  '<div class="t">'+esc(x.title)+'</div>'+(x.sub?'<div class="sub">'+esc(x.sub)+'</div>':'')+(x.warn?'<div class="warn">주의 : '+esc(x.warn)+'</div>':'')+
+  (lm?'<div class="lastmemo">최근 메모 : '+esc(lm.text)+' <span class="k">('+esc(lm.by)+' '+esc((lm.at||'').slice(5))+')</span></div>':'')+
+  (tg.length?'<div class="tags">'+tg.map(function(g){return '<span class="tag">'+g+'</span>'}).join('')+'</div>':'')+'</div></div></div>';
+ });
+ if(!tdone)h+='<div class="today">오늘 '+md(t)+' ('+wd(t)+')</div>';
+ L.innerHTML=h;
+}
+function renderP(){
+ var rows=[];S.items.forEach(function(x){(x.targets||[]).forEach(function(p,i){if(S.pf==='all'||p.status===S.pf)rows.push({p:p,x:x})})});
+ if(!rows.length){$('list').innerHTML='<div class="empty">등록된 대상자가 없어요. 일정을 눌러 대상자를 추가하세요.</div>';return}
+ var h='<table><thead><tr><th>이름</th><th>소속</th><th>단계 / 일정</th><th>날짜</th><th>상태</th><th>메모</th></tr></thead><tbody>';
+ rows.forEach(function(r){var s=r.p.status||'대상',cl=(s==='수락'||s==='승인 완료'||s==='퇴사 완료')?' ok':(s==='거절'?' no':'');
+  h+='<tr class="click" data-id="'+r.x.id+'"><td>'+esc(r.p.name)+'</td><td>'+esc(r.p.dept)+'</td><td>'+esc((TR[r.x.track]||TR.e).l)+' · '+esc(r.x.title)+'</td><td>'+md(r.x.date)+'</td><td><span class="st'+cl+'">'+esc(s)+'</span></td><td>'+esc(r.p.note)+'</td></tr>'});
+ $('list').innerHTML=h+'</tbody></table>';
+}
+
+function blank(){return {id:'',date:todayStr(),end:'',track:'n',title:'',sub:'',warn:'',add:false,done:false,memos:[],targets:[]}}
+function openEd(id){var x=id?S.items.filter(function(i){return i.id===id})[0]:blank();if(!x)return;S.open=JSON.parse(JSON.stringify(x));renderEditor();$('modal').classList.add('on')}
+function closeEd(){S.open=null;$('modal').classList.remove('on')}
+function renderEditor(){
+ var x=S.open,o='';Object.keys(TR).forEach(function(k){o+='<option value="'+k+'"'+(x.track===k?' selected':'')+'>'+TR[k].l+'</option>'});
+ var h='<h2>'+(x.id?'일정 수정':'새 일정')+'</h2><div class="k">'+(x.updatedAt?'마지막 수정 '+esc(x.updatedAt)+' '+esc(x.updatedBy||''):'')+'</div>'+
+ '<div class="grid2"><div><label class="f">날짜</label><input type="date" id="e_date" value="'+esc(x.date)+'"></div><div><label class="f">종료일 (기간일 때만)</label><input type="date" id="e_end" value="'+esc(x.end)+'"></div></div>'+
+ '<div class="grid2"><div><label class="f">구분</label><select id="e_track">'+o+'</select></div><div><label class="chkl" style="margin-top:32px"><input type="checkbox" id="e_add"'+(x.add?' checked':'')+'> 추가 제안 (점선 표시)</label></div></div>'+
+ '<label class="f">제목</label><input type="text" id="e_title" value="'+esc(x.title)+'">'+
+ '<label class="f">설명</label><textarea id="e_sub">'+esc(x.sub)+'</textarea>'+
+ '<label class="f">주의 사항</label><textarea id="e_warn">'+esc(x.warn)+'</textarea>'+
+ '<label class="chkl"><input type="checkbox" id="e_done"'+(x.done?' checked':'')+'> 완료</label>'+
+ '<div class="sec"><h3>메모 '+(x.memos||[]).length+'</h3>';
+ (x.memos||[]).forEach(function(m,i){h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+'</div>'+esc(m.text)+'<button class="x" data-dm="'+i+'" title="삭제">✕</button></div>'});
+ h+='<textarea id="e_memo" placeholder="메모를 입력하고 메모 추가를 누르세요"></textarea><div style="margin-top:6px"><button class="btn" id="memoAdd">메모 추가</button></div></div>'+
+ '<div class="sec"><h3>대상자 '+(x.targets||[]).length+'명</h3>';
+ (x.targets||[]).forEach(function(p,i){var so='';ST.forEach(function(s){so+='<option'+((p.status||'대상')===s?' selected':'')+'>'+s+'</option>'});
+  h+='<div class="trow"><input type="text" placeholder="이름" data-t="'+i+'" data-k="name" value="'+esc(p.name)+'"><input type="text" placeholder="소속" data-t="'+i+'" data-k="dept" value="'+esc(p.dept)+'"><select data-t="'+i+'" data-k="status">'+so+'</select><input class="w" type="text" placeholder="메모" data-t="'+i+'" data-k="note" value="'+esc(p.note)+'"><button class="btn" data-dt="'+i+'" title="삭제">✕</button></div>'});
+ h+='<button class="btn" id="tAdd">+ 대상자 추가</button></div>'+
+ '<div class="foot"><div>'+(x.id?'<button class="btn dan" id="delBtn">일정 삭제</button>':'')+'</div><div style="display:flex;gap:8px"><button class="btn" id="cBtn">닫기</button><button class="btn pri" id="sBtn">저장</button></div></div>';
+ $('panel').innerHTML=h;
+}
+function grab(){var x=S.open;x.date=$('e_date').value;x.end=$('e_end').value;x.track=$('e_track').value;x.add=$('e_add').checked;x.title=$('e_title').value.trim();x.sub=$('e_sub').value.trim();x.warn=$('e_warn').value.trim();
+ var d=$('e_done').checked;if(d&&!x.done){x.doneAt=nowStr();x.doneBy=S.nm}if(!d){x.doneAt='';x.doneBy=''}x.done=d;
+ document.querySelectorAll('[data-t]').forEach(function(el){x.targets[+el.getAttribute('data-t')][el.getAttribute('data-k')]=el.value.trim()});
+ x.targets=x.targets.filter(function(p){return p.name||p.dept||p.note});return x}
+function save(close){var x=grab();if(!x.date||!x.title){toast('날짜와 제목은 꼭 넣어 주세요.');return}x.updatedBy=S.nm;
+ $('sBtn')&&($('sBtn').disabled=true);
+ call('save',[x],function(r){setItems(r.list);if(close)closeEd();else{S.open=JSON.parse(JSON.stringify(r.item));renderEditor()}toast('저장했어요.')})}
+
+document.addEventListener('click',function(ev){
+ var el=ev.target;
+ var ck=el.closest('[data-ck]');if(ck){ev.stopPropagation();var x=S.items.filter(function(i){return i.id===ck.getAttribute('data-ck')})[0];if(!x)return;
+  var y=JSON.parse(JSON.stringify(x));y.done=!y.done;y.doneAt=y.done?nowStr():'';y.doneBy=y.done?S.nm:'';y.updatedBy=S.nm;x.done=y.done;x.doneAt=y.doneAt;x.doneBy=y.doneBy;render();
+  call('save',[y],function(r){setItems(r.list);toast(y.done?'완료 처리했어요.':'완료를 취소했어요.')});return}
+ var cd=el.closest('.card[data-id],tr[data-id]');if(cd){openEd(cd.getAttribute('data-id'));return}
+ var f=el.closest('[data-f]');if(f){S.f=f.getAttribute('data-f');render();return}
+ var p=el.closest('[data-p]');if(p){S.pf=p.getAttribute('data-p');render();return}
+ var sg=el.closest('#seg button');if(sg){S.view=sg.getAttribute('data-v');document.querySelectorAll('#seg button').forEach(function(b){b.classList.toggle('on',b===sg)});render();return}
+ if(el.id==='modal'){closeEd();return}
+ if(el.id==='cBtn'){closeEd();return}
+ if(el.id==='sBtn'){save(true);return}
+ if(el.id==='tAdd'){grab();S.open.targets.push({name:'',dept:'',status:'대상',note:''});renderEditor();var ins=document.querySelectorAll('.trow input[data-k=name]');ins.length&&ins[ins.length-1].focus();return}
+ var dt=el.closest('[data-dt]');if(dt){grab();S.open.targets.splice(+dt.getAttribute('data-dt'),1);renderEditor();return}
+ if(el.id==='memoAdd'){var t=$('e_memo').value.trim();if(!t)return;grab();S.open.memos.push({at:nowStr(),by:S.nm,text:t});if(S.open.id){save(false)}else{renderEditor()}return}
+ var dm=el.closest('[data-dm]');if(dm){if(!confirm('이 메모를 삭제할까요?'))return;grab();S.open.memos.splice(+dm.getAttribute('data-dm'),1);if(S.open.id)save(false);else renderEditor();return}
+ if(el.id==='delBtn'){if(!confirm('이 일정을 삭제할까요? 메모와 대상자도 같이 지워져요.'))return;call('remove',[S.open.id],function(r){setItems(r);closeEd();toast('삭제했어요.')});return}
+ if(el.id==='addBtn'){openEd(null);return}
+ if(el.id==='refBtn'){load();return}
+ if(el.id==='outBtn'){logout('');return}
+ if(el.id==='go'){login();return}
+});
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.open)closeEd()});
+setInterval(function(){if(S.pw&&!S.open&&!S.busy&&document.visibilityState==='visible')load()},60000);
+(function(){S.nm=LS.getItem('hrb_nm')||'';$('nm').value=S.nm;$('rem').checked=LS.getItem('hrb_rem')==='1';
+ var pw=store().getItem('hrb_pw');if(pw){$('pw').value=pw;login()}else{$('login').style.display='block'}})();
+</script></body></html>
