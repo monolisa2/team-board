@@ -162,7 +162,7 @@ function render(){summary();chips();
   '<div class="rail"><span class="dot" style="'+(x.add?'border:2px dashed var('+tr.c+');background:#fff':'background:var('+tr.c+')')+'"></span></div>'+
   '<div class="card'+(x.add?' add':'')+(x.done?' done':'')+'" data-id="'+x.id+'"><button class="ck'+(x.done?' on':'')+'" data-ck="'+x.id+'" title="완료 처리">'+(x.done?'✓':'')+'</button><div>'+
   '<div class="k">'+tr.l+(x.add?' · 추가 제안':'')+(x.done?' · 완료 '+md((x.doneAt||'').slice(0,10))+(x.doneBy?' '+esc(x.doneBy):''):'')+'</div>'+
-  '<div class="t">'+esc(x.title)+'</div>'+(x.sub?'<div class="sub">'+fmt(x.sub)+'</div>':'')+
+  '<div class="t">'+esc(x.title)+'</div>'+(x.sub?'<div class="sub">'+esc(x.sub)+'</div>':'')+(x.warn?'<div class="sub"><span class="w">주의 : '+esc(x.warn)+'</span></div>':'')+
   (lm?'<div class="lastmemo">'+esc(lm.text)+' <span class="k">('+esc(lm.by)+' '+esc((lm.at||'').slice(5))+(x.memos.length>1?' · 메모 '+x.memos.length+'개':'')+')</span></div>':'')+
   '</div></div></div>';
  });
@@ -180,7 +180,8 @@ function renderEditor(){
  '<div class="grid2"><div><label class="f">날짜</label><input type="date" id="e_date" value="'+esc(x.date)+'"></div><div><label class="f">종료일 (기간일 때만)</label><input type="date" id="e_end" value="'+esc(x.end)+'"></div></div>'+
  '<div class="grid2"><div><label class="f">구분</label><select id="e_track">'+o+'</select></div><div><label class="chkl" style="margin-top:32px"><input type="checkbox" id="e_add"'+(x.add?' checked':'')+'> 추가 제안 (점선 표시)</label></div></div>'+
  '<label class="f">제목</label><input type="text" id="e_title" value="'+esc(x.title)+'">'+
- '<label class="f">내용</label><textarea id="e_sub">'+esc(x.sub)+'</textarea><div class="hint">"주의"로 시작하는 줄은 주황색으로 강조돼요.</div>'+
+ '<label class="f">설명</label><textarea id="e_sub" style="min-height:70px">'+esc(x.sub)+'</textarea>'+
+ '<label class="f" style="color:var(--warn)">주의 사항</label><textarea id="e_warn" style="min-height:70px">'+esc(x.warn)+'</textarea>'+
  '<label class="chkl"><input type="checkbox" id="e_done"'+(x.done?' checked':'')+'> 완료</label>'+
  '<div class="sec"><h3>메모 '+(x.memos||[]).length+'</h3>';
  (x.memos||[]).forEach(function(m,i){
@@ -190,7 +191,7 @@ function renderEditor(){
  '<div class="foot"><div>'+(x.id?'<button class="btn dan" id="delBtn">일정 삭제</button>':'')+'</div><div style="display:flex;gap:8px"><button class="btn" id="cBtn">닫기</button><button class="btn pri" id="sBtn">저장</button></div></div>';
  $('panel').innerHTML=h;
 }
-function grab(){var x=S.open;x.date=$('e_date').value;x.end=$('e_end').value;x.track=$('e_track').value;x.add=$('e_add').checked;x.title=$('e_title').value.trim();x.sub=$('e_sub').value.trim();x.warn='';
+function grab(){var x=S.open;x.date=$('e_date').value;x.end=$('e_end').value;x.track=$('e_track').value;x.add=$('e_add').checked;x.title=$('e_title').value.trim();x.sub=$('e_sub').value.trim();x.warn=$('e_warn').value.trim();
  var d=$('e_done').checked;if(d&&!x.done){x.doneAt=nowStr();x.doneBy=S.nm}if(!d){x.doneAt='';x.doneBy=''}x.done=d;return x}
 function commit(x){
  if(!x.id){x.id=uid();x.created=nowStr()+':'+Math.random().toString(36).slice(2,5)}
@@ -241,7 +242,8 @@ $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')login(false)})
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('modal').classList.contains('on'))closeEd()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S.pw&&!S.open)load()});
 setInterval(function(){if(S.pw&&!S.open&&document.visibilityState==='visible')load()},45000);
-(function(){S.nm=LS.getItem('hrb_nm')||'';$('nm').value=S.nm;$('rem').checked=LS.getItem('hrb_rem')==='1';
+rpc('ping',['-'],function(){},function(){});
+(function(){S.nm=LS.getItem('hrb_nm')||'';$('nm').value=S.nm;$('rem').checked=LS.getItem('hrb_rem')!=='0';
  var pw=store().getItem('hrb_pw');
  if(pw){S.pw=pw;$('pw').value=pw;try{var c=JSON.parse(store().getItem('hrb_items')||'[]');if(c.length){S.items=c;sortItems();showApp();setSync();render()}}catch(e){}login(true)}
  else{$('login').style.display='block'}})();
