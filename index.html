@@ -59,7 +59,7 @@ label.f{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weig
 .sec h3{font-size:14px;margin:0 0 8px}
 .memo{padding:8px 10px;border-radius:8px;background:var(--card);margin-bottom:6px;font-size:13px;white-space:pre-wrap;position:relative}
 .memo .m{font-size:11px;color:var(--mu);margin-bottom:2px}
-.memo .x{position:absolute;right:6px;top:4px;border:0;background:transparent;color:var(--mu);cursor:pointer}
+.memo .ma{position:absolute;right:6px;top:4px;display:flex;gap:2px}.memo .mb{border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:12px;padding:2px 6px;border-radius:6px}.memo .mb:hover{background:var(--card2);color:var(--fg)}.memo .m{padding-right:80px}
 .foot{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
 .chkl{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:12px}
 .login{max-width:360px;margin:12vh auto 0}
@@ -172,8 +172,8 @@ function render(){summary();chips();
 
 function blank(){return {id:'',date:todayStr(),end:'',track:'n',title:'',sub:'',warn:'',add:false,done:false,memos:[],targets:[]}}
 function find(id){return S.items.filter(function(i){return i.id===id})[0]}
-function openEd(id){var x=id?find(id):blank();if(!x)return;S.open=JSON.parse(JSON.stringify(x));renderEditor();$('modal').classList.add('on')}
-function closeEd(){S.open=null;$('modal').classList.remove('on')}
+function openEd(id){S.em=null;var x=id?find(id):blank();if(!x)return;S.open=JSON.parse(JSON.stringify(x));renderEditor();$('modal').classList.add('on')}
+function closeEd(){S.open=null;S.em=null;$('modal').classList.remove('on')}
 function renderEditor(){
  var x=S.open,o='';Object.keys(TR).forEach(function(k){o+='<option value="'+k+'"'+(x.track===k?' selected':'')+'>'+TR[k].l+'</option>'});
  var h='<h2>'+(x.id?'일정 수정':'새 일정')+'</h2><div class="k">'+(x.updatedAt?'마지막 수정 '+esc(x.updatedAt)+' '+esc(x.updatedBy||''):'')+'</div>'+
@@ -183,7 +183,9 @@ function renderEditor(){
  '<label class="f">내용</label><textarea id="e_sub">'+esc(x.sub)+'</textarea><div class="hint">"주의"로 시작하는 줄은 주황색으로 강조돼요.</div>'+
  '<label class="chkl"><input type="checkbox" id="e_done"'+(x.done?' checked':'')+'> 완료</label>'+
  '<div class="sec"><h3>메모 '+(x.memos||[]).length+'</h3>';
- (x.memos||[]).forEach(function(m,i){h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+'</div>'+esc(m.text)+'<button class="x" data-dm="'+i+'" title="삭제">✕</button></div>'});
+ (x.memos||[]).forEach(function(m,i){
+  if(S.em===i){h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+' · 수정 중</div><textarea id="em_txt" style="min-height:60px">'+esc(m.text)+'</textarea><div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end"><button class="btn" data-emc="1">취소</button><button class="btn pri" data-ems="'+i+'">메모 저장</button></div></div>'}
+  else{h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+(m.editedAt?' · 수정 '+esc(m.editedAt.slice(5))+(m.editedBy&&m.editedBy!==m.by?' '+esc(m.editedBy):''):'')+'</div>'+esc(m.text)+'<span class="ma"><button class="mb" data-me="'+i+'">수정</button><button class="mb" data-dm="'+i+'">삭제</button></span></div>'}});
  h+='<textarea id="e_memo" style="min-height:60px" placeholder="메모를 입력하고 메모 추가를 누르세요"></textarea><div style="margin-top:6px"><button class="btn" id="memoAdd">메모 추가</button></div></div>'+
  '<div class="foot"><div>'+(x.id?'<button class="btn dan" id="delBtn">일정 삭제</button>':'')+'</div><div style="display:flex;gap:8px"><button class="btn" id="cBtn">닫기</button><button class="btn pri" id="sBtn">저장</button></div></div>';
  $('panel').innerHTML=h;
@@ -219,8 +221,12 @@ document.addEventListener('click',function(ev){
  if(el.id==='modal'){closeEd();return}
  if(el.id==='cBtn'){closeEd();return}
  if(el.id==='sBtn'){saveEd(true);return}
- if(el.id==='memoAdd'){var t=$('e_memo').value.trim();if(!t)return;grab();S.open.memos.push({at:nowStr(),by:S.nm,text:t});if(S.open.id){saveEd(false)}else{renderEditor()}return}
- var dm=el.closest('[data-dm]');if(dm){if(!confirm('이 메모를 삭제할까요?'))return;grab();S.open.memos.splice(+dm.getAttribute('data-dm'),1);if(S.open.id)saveEd(false);else renderEditor();return}
+ if(el.id==='memoAdd'){S.em=null;var t=$('e_memo').value.trim();if(!t)return;grab();S.open.memos.push({at:nowStr(),by:S.nm,text:t});if(S.open.id){saveEd(false)}else{renderEditor()}return}
+ var me=el.closest('[data-me]');if(me){grab();S.em=+me.getAttribute('data-me');renderEditor();var ta=$('em_txt');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}return}
+ if(el.closest('[data-emc]')){S.em=null;renderEditor();return}
+ var ms=el.closest('[data-ems]');if(ms){var nt=$('em_txt').value.trim();if(!nt){toast('메모 내용을 넣어 주세요.');return}var k=+ms.getAttribute('data-ems');S.em=null;var mm=S.open.memos[k];var keep=mm;
+  var tmp=$('em_txt');tmp.id='';grab();mm=S.open.memos[k];mm.text=nt;mm.editedAt=nowStr();mm.editedBy=S.nm;if(S.open.id)saveEd(false);else renderEditor();toast('메모를 고쳤어요.');return}
+ var dm=el.closest('[data-dm]');if(dm){if(!confirm('이 메모를 삭제할까요?'))return;S.em=null;grab();S.open.memos.splice(+dm.getAttribute('data-dm'),1);if(S.open.id)saveEd(false);else renderEditor();return}
  if(el.id==='delBtn'){if(!confirm('이 일정을 삭제할까요? 메모도 같이 지워져요.'))return;var id=S.open.id,prev=S.items.slice();S.items=S.items.filter(function(i){return i.id!==id});cacheSave();render();closeEd();
   call('remove',[id],function(){toast('삭제했어요.')},function(){S.items=prev;cacheSave();render()});return}
  if(el.id==='pwBtn'){openPw();return}
