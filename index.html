@@ -67,6 +67,29 @@ label.f{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weig
 .hint{font-size:12px;color:var(--mu);margin-top:4px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;display:none;z-index:20}
 .empty{color:var(--mu);font-size:13px;padding:20px 0}
+
+.lay{display:block}
+.side{display:flex;flex-direction:column;gap:14px;margin-top:24px}
+.sbox{border:1px solid var(--bd);border-radius:12px;padding:12px;background:#fff}
+.sbox h3{font-size:13px;margin:0 0 6px}
+.cmo{font-size:12px;color:var(--mu);margin:8px 0 4px;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.cal .w{font-size:11px;color:var(--mu)}
+.cal .d{padding:3px 0 2px;border-radius:6px;color:#444;min-height:30px}
+.cal .su{color:#d33}.cal .sa{color:#36c}
+.cal .has{font-weight:700;color:var(--fg);cursor:pointer}
+.cal .has:hover{background:var(--card2)}
+.cal .wr{background:#fdecea}
+.cal .td{background:var(--acc);color:#111;font-weight:700}
+.cal .ds{display:flex;justify-content:center;gap:2px;height:5px;margin-top:1px}
+.cal .ds i{width:5px;height:5px;border-radius:50%}
+.wl{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--card2);cursor:pointer;font-size:12px}
+.wl:hover{background:var(--card)}
+.wl .dd{min-width:50px}.wl .dd small{display:block;font-size:11px;color:var(--mu)}.wl .dd small.near{color:var(--danger);font-weight:700}
+.wl .tt{font-weight:700;font-size:13px}.wl .tt i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.wl .ww{color:var(--warn);margin-top:2px;line-height:1.45}
+.flash{background:#fff8b2!important;transition:background .3s}
+@media(min-width:1180px){body{max-width:1280px}.lay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}.side{margin-top:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
 </style></head><body>
 
 <div id="login" class="login" style="display:none">
@@ -80,6 +103,7 @@ label.f{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weig
 </div>
 
 <div id="app" style="display:none">
+ <div class="lay"><div class="mainc">
  <div class="hd">
   <div><h1>인사관리실 일정 보드</h1><div class="s" id="sync"></div></div>
   <div class="acts"><button class="btn pri" id="addBtn">+ 일정 추가</button><button class="btn" id="refBtn">새로고침</button><button class="btn" id="pwBtn">비밀번호 변경</button><button class="btn" id="outBtn">나가기</button></div>
@@ -87,6 +111,7 @@ label.f{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weig
  <div class="sum" id="sum"></div>
  <div class="chips" id="chips"></div>
  <div id="list"></div>
+ </div><aside class="side" id="side"></aside></div>
 </div>
 
 <div class="modal" id="modal"><div class="panel" id="panel"></div></div>
@@ -152,7 +177,7 @@ function chips(){
 function render(){summary();chips();
  var L=$('list'),h='',m='',t=todayStr(),tdone=false;
  var it=S.items.filter(function(x){if(S.f==='all')return true;if(S.f==='open')return !x.done;if(S.f==='done')return x.done;return x.track===S.f});
- if(!it.length){L.innerHTML='<div class="empty">해당하는 일정이 없어요.</div>';return}
+ if(!it.length){L.innerHTML='<div class="empty">해당하는 일정이 없어요.</div>';sideRender();return}
  it.forEach(function(x){
   var mm=(x.date||'').slice(0,7);
   if(!tdone&&x.date>=t){tdone=true;if(mm!==m){m=mm;h+='<div class="month">'+mm.slice(0,4)+'년 '+(+mm.slice(5))+'월</div>'}h+='<div class="today">오늘 '+md(t)+' ('+wd(t)+')</div>'}
@@ -167,8 +192,28 @@ function render(){summary();chips();
   '</div></div></div>';
  });
  if(!tdone)h+='<div class="today">오늘 '+md(t)+' ('+wd(t)+')</div>';
- L.innerHTML=h;
+ L.innerHTML=h;sideRender();
 }
+function goItem(id){var c=document.querySelector('.card[data-id="'+id+'"]');if(!c){S.f='all';render();c=document.querySelector('.card[data-id="'+id+'"]')}if(!c)return;c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(function(){c.classList.remove('flash')},1500)}
+function sideRender(){var E=$('side');if(!E)return;var t=todayStr(),its=S.items.filter(function(x){return x.date});
+ if(!its.length){E.innerHTML='';return}
+ var last=its.map(function(x){return x.end||x.date}).sort().pop(),y=+t.slice(0,4),m=+t.slice(5,7),ly=+last.slice(0,4),lmn=+last.slice(5,7),h='<div class="sbox"><h3>월간 달력</h3>',n=0;
+ while((y<ly||(y===ly&&m<=lmn))&&n<12){n++;var p=y+'-'+(m<10?'0':'')+m;h+='<div class="cmo">'+y+'년 '+m+'월</div><div class="cal">';
+  '일월화수목금토'.split('').forEach(function(w,i){h+='<div class="w'+(i===0?' su':i===6?' sa':'')+'">'+w+'</div>'});
+  var f=new Date(y,m-1,1).getDay(),nd=new Date(y,m,0).getDate();for(var i=0;i<f;i++)h+='<div></div>';
+  for(var d=1;d<=nd;d++){var ds=p+'-'+(d<10?'0':'')+d,es=its.filter(function(x){return x.date===ds}),wk=(f+d-1)%7,cl='d'+(wk===0?' su':wk===6?' sa':'');
+   if(es.length)cl+=' has';if(es.some(function(x){return x.warn&&!x.done}))cl+=' wr';if(ds===t)cl+=' td';
+   h+='<div class="'+cl+'"'+(es.length?' data-go="'+es[0].id+'" title="'+esc(es.map(function(x){return x.title}).join('\n'))+'"':'')+'>'+d+'<div class="ds">'+es.map(function(x){return '<i style="background:var('+(TR[x.track]||TR.e).c+')"></i>'}).join('')+'</div></div>'}
+  h+='</div>';m++;if(m>12){m=1;y++}}
+ h+='</div>';var ws=its.filter(function(x){return x.warn&&!x.done});
+ h+='<div class="sbox"><h3>주의 항목 모아보기 ('+ws.length+'건)</h3>';
+ if(!ws.length)h+='<div class="k">남은 주의 항목이 없어요.</div>';
+ ws.forEach(function(x){var dd=Math.round((new Date(x.date)-new Date(t))/864e5);
+  h+='<div class="wl" data-go="'+x.id+'"><div class="dd"><b>'+md(x.date)+'</b><small class="'+(dd<=7?'near':'')+'">'+(dd<0?'D+'+(-dd):dd===0?'D-day':'D-'+dd)+'</small></div><div><div class="tt"><i style="background:var('+(TR[x.track]||TR.e).c+')"></i>'+esc(x.title)+'</div><div class="ww">'+esc(x.warn)+'</div></div></div>'});
+ E.innerHTML=h+'</div>';
+}
+document.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-go]');if(g&&g.closest('#side'))goItem(g.getAttribute('data-go'))});
+
 
 function blank(){return {id:'',date:todayStr(),end:'',track:'n',title:'',sub:'',warn:'',add:false,done:false,memos:[],targets:[]}}
 function find(id){return S.items.filter(function(i){return i.id===id})[0]}
