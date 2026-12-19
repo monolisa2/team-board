@@ -296,7 +296,7 @@ function renderEditor(){
  (x.memos||[]).forEach(function(m,i){
   if(S.em===i){h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+' · 수정 중</div><textarea id="em_txt" style="min-height:60px">'+esc(m.text)+'</textarea><div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end"><button class="btn" data-emc="1">취소</button><button class="btn pri" data-ems="'+i+'">메모 저장</button></div></div>'}
   else{h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+(m.editedAt?' · 수정 '+esc(m.editedAt.slice(5))+(m.editedBy&&m.editedBy!==m.by?' '+esc(m.editedBy):''):'')+'</div>'+esc(m.text)+'<span class="ma"><button class="mb" data-me="'+i+'">수정</button><button class="mb" data-dm="'+i+'">삭제</button></span></div>'}});
- h+='<textarea id="e_memo" style="min-height:60px" placeholder="메모를 쓰고 메모 저장을 누르세요 (아래 저장이나 닫기를 눌러도 같이 저장돼요)"></textarea><div style="margin-top:6px"><button class="btn pri" id="memoAdd">메모 저장</button></div></div>'+
+ h+='<textarea id="e_memo" style="min-height:60px" placeholder="메모를 쓰고 저장을 누르세요"></textarea></div>'+
  '<div class="foot"><div>'+(x.id?'<button class="btn dan" id="delBtn">일정 삭제</button>':'')+'</div><div style="display:flex;gap:8px"><button class="btn" id="cBtn">닫기</button><button class="btn pri" id="sBtn">저장</button></div></div>';
  $('panel').innerHTML=h;
 }
