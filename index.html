@@ -130,6 +130,13 @@ label.f{display:block;font-size:13px;color:var(--fg);margin:12px 0 4px;font-weig
 label.f{font-size:14px}
 @media(min-width:1100px){.lay{grid-template-columns:minmax(0,1fr) 420px}}
 @media(max-width:700px){.row{grid-template-columns:58px 1fr}.t{font-size:16.5px}.sub,.wbox{font-size:14.5px}}
+
+.lmo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;background:var(--nav);border-bottom:2px solid var(--nav2);padding:8px 10px;margin-top:16px}
+.lmo span{font-size:13.5px;font-weight:500}
+.row.long{background:#fffdf0}
+.row.long .date small.lft{color:var(--warn);font-weight:700;margin-top:2px}
+.pill.mc{color:var(--fg);font-weight:600}
+.lastmemo.nm{border-left-style:dashed}
 </style></head><body>
 
 <div id="login" class="login" style="display:none">
@@ -220,6 +227,14 @@ function render(){summary();chips();
  var L=$('list'),h='',m='',t=todayStr(),tdone=false;
  var it=S.items.filter(function(x){if(S.f==='all')return true;if(S.f==='open')return !x.done;if(S.f==='done')return x.done;return x.track===S.f});
  if(!it.length){L.innerHTML='<div class="empty">해당하는 일정이 없어요.</div>';sideRender();return}
+ var isLong=function(x){return x.end&&(new Date(x.end)-new Date(x.date))/864e5>=28},lg=it.filter(isLong);it=it.filter(function(x){return !isLong(x)});
+ if(lg.length){h+='<div class="month lmo">계속 진행 중인 일 <span>기간이 4주 이상인 일은 여기 모아 둬요. 진행 상황은 메모로 쌓아 주세요.</span></div>';
+  lg.forEach(function(x){var tr=TR[x.track]||TR.e,ms=x.memos||[],lm=ms.length?ms[ms.length-1]:null,left=Math.round((new Date(x.end)-new Date(t))/864e5),st=x.date>t?'시작 전':left<0?'기간 끝남':'남은 기간 '+left+'일';
+   h+='<div class="row long"><div class="date">'+md(x.date)+'<small class="rg">~ '+md(x.end)+' ('+wd(x.end)+')</small><small class="rg lft">'+st+'</small></div>'+
+   '<div class="card'+(x.done?' done':'')+'" style="--tc:var('+tr.c+')" data-id="'+x.id+'"><button class="ck'+(x.done?' on':'')+'" data-ck="'+x.id+'" title="완료 처리">'+(x.done?'✓':'')+'</button><div>'+
+   '<div class="k"><span class="pill">'+tr.l+'</span><span class="pill mc">메모 '+ms.length+'개</span></div><div class="t">'+esc(x.title)+'</div>'+(x.sub?'<div class="sub">'+esc(x.sub)+'</div>':'')+(x.warn?'<div class="wbox"><b>주의</b>'+esc(x.warn)+'</div>':'')+
+   (lm?'<div class="lastmemo">'+esc(lm.text)+' <span class="k">('+esc(lm.by)+' '+esc((lm.at||'').slice(5))+')</span></div>':'<div class="lastmemo nm">아직 메모가 없어요. 눌러서 진행 상황을 남겨 주세요.</div>')+'</div></div></div>'});
+  h+='<div class="month">일정</div>'}
  it.forEach(function(x){
   var mm=(x.date||'').slice(0,7);
   if(!tdone&&x.date>=t){tdone=true;if(mm!==m){m=mm;h+='<div class="month">'+mm.slice(0,4)+'년 '+(+mm.slice(5))+'월</div>'}h+='<div class="today">오늘 '+md(t)+' ('+wd(t)+')</div>'}
@@ -259,6 +274,7 @@ document.addEventListener('click',function(e){var g=e.target.closest&&e.target.c
 function blank(){return {id:'',date:todayStr(),end:'',track:'n',title:'',sub:'',warn:'',add:false,done:false,memos:[],targets:[]}}
 function find(id){return S.items.filter(function(i){return i.id===id})[0]}
 function openEd(id){S.em=null;var x=id?find(id):blank();if(!x)return;S.open=JSON.parse(JSON.stringify(x));renderEditor();$('modal').classList.add('on')}
+function tryClose(){var me=$('e_memo');if(S.open&&me&&me.value.trim()){S._msg='쓰던 메모를 저장했어요.';saveEd(true)}else closeEd()}
 function closeEd(){S.open=null;S.em=null;$('modal').classList.remove('on')}
 function renderEditor(){
  var x=S.open,o='';Object.keys(TR).forEach(function(k){o+='<option value="'+k+'"'+(x.track===k?' selected':'')+'>'+TR[k].l+'</option>'});
@@ -273,7 +289,7 @@ function renderEditor(){
  (x.memos||[]).forEach(function(m,i){
   if(S.em===i){h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+' · 수정 중</div><textarea id="em_txt" style="min-height:60px">'+esc(m.text)+'</textarea><div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end"><button class="btn" data-emc="1">취소</button><button class="btn pri" data-ems="'+i+'">메모 저장</button></div></div>'}
   else{h+='<div class="memo"><div class="m">'+esc(m.by)+' · '+esc(m.at)+(m.editedAt?' · 수정 '+esc(m.editedAt.slice(5))+(m.editedBy&&m.editedBy!==m.by?' '+esc(m.editedBy):''):'')+'</div>'+esc(m.text)+'<span class="ma"><button class="mb" data-me="'+i+'">수정</button><button class="mb" data-dm="'+i+'">삭제</button></span></div>'}});
- h+='<textarea id="e_memo" style="min-height:60px" placeholder="메모를 입력하고 메모 추가를 누르세요"></textarea><div style="margin-top:6px"><button class="btn" id="memoAdd">메모 추가</button></div></div>'+
+ h+='<textarea id="e_memo" style="min-height:60px" placeholder="메모를 쓰고 메모 저장을 누르세요 (아래 저장이나 닫기를 눌러도 같이 저장돼요)"></textarea><div style="margin-top:6px"><button class="btn pri" id="memoAdd">메모 저장</button></div></div>'+
  '<div class="foot"><div>'+(x.id?'<button class="btn dan" id="delBtn">일정 삭제</button>':'')+'</div><div style="display:flex;gap:8px"><button class="btn" id="cBtn">닫기</button><button class="btn pri" id="sBtn">저장</button></div></div>';
  $('panel').innerHTML=h;
 }
@@ -284,9 +300,9 @@ function commit(x){
  x.updatedBy=S.nm;x.updatedAt=nowStr();
  var i=S.items.map(function(a){return a.id}).indexOf(x.id),copy=JSON.parse(JSON.stringify(x)),prev=i>=0?S.items[i]:null;
  if(i>=0)S.items[i]=copy;else S.items.push(copy);sortItems();cacheSave();render();
- call('save',[copy],null,function(){if(prev)S.items[S.items.indexOf(copy)]=prev;else S.items.splice(S.items.indexOf(copy),1);cacheSave();render()});
+ call('save',[copy],function(){if(S._msg){toast(S._msg);S._msg=''}},function(){if(prev)S.items[S.items.indexOf(copy)]=prev;else S.items.splice(S.items.indexOf(copy),1);cacheSave();render()});
 }
-function saveEd(close){var x=grab();if(!x.date||!x.title){toast('날짜와 제목은 꼭 넣어 주세요.');return}commit(x);if(close)closeEd();else{S.open=JSON.parse(JSON.stringify(find(x.id)));renderEditor()}}
+function saveEd(close){var me=$('e_memo'),mt=me?me.value.trim():'';var x=grab();if(mt){x.memos=x.memos||[];x.memos.push({at:nowStr(),by:S.nm,text:mt})}if(!x.date||!x.title){toast('날짜와 제목은 꼭 넣어 주세요.');return}commit(x);if(close)closeEd();else{S.open=JSON.parse(JSON.stringify(find(x.id)));renderEditor()}}
 
 function openPw(){S.open=null;$('panel').innerHTML='<h2>비밀번호 변경</h2><div class="k">바꾸면 다른 사람은 다음 새로고침 때 새 비밀번호를 넣어야 해요.</div>'+
  '<label class="f">새 비밀번호 (6자 이상)</label><input type="password" id="np1" autocomplete="new-password">'+
@@ -305,10 +321,10 @@ document.addEventListener('click',function(ev){
   var y=JSON.parse(JSON.stringify(x));y.done=!y.done;y.doneAt=y.done?nowStr():'';y.doneBy=y.done?S.nm:'';commit(y);toast(y.done?'완료 처리했어요.':'완료를 취소했어요.');return}
  var cd=el.closest('.card[data-id]');if(cd){openEd(cd.getAttribute('data-id'));return}
  var f=el.closest('[data-f]');if(f){S.f=f.getAttribute('data-f');render();return}
- if(el.id==='modal'){closeEd();return}
- if(el.id==='cBtn'){closeEd();return}
- if(el.id==='sBtn'){saveEd(true);return}
- if(el.id==='memoAdd'){S.em=null;var t=$('e_memo').value.trim();if(!t)return;grab();S.open.memos.push({at:nowStr(),by:S.nm,text:t});if(S.open.id){saveEd(false)}else{renderEditor()}return}
+ if(el.id==='modal'){if(S.open)tryClose();else closeEd();return}
+ if(el.id==='cBtn'){tryClose();return}
+ if(el.id==='sBtn'){S._msg='저장했어요.';saveEd(true);return}
+ if(el.id==='memoAdd'){S.em=null;var t=$('e_memo').value.trim();if(!t){toast('메모 내용을 넣어 주세요.');return}if(S.open.id){S._msg='메모를 저장했어요.';saveEd(false)}else{grab();S.open.memos.push({at:nowStr(),by:S.nm,text:t});renderEditor()}return}
  var me=el.closest('[data-me]');if(me){grab();S.em=+me.getAttribute('data-me');renderEditor();var ta=$('em_txt');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}return}
  if(el.closest('[data-emc]')){S.em=null;renderEditor();return}
  var ms=el.closest('[data-ems]');if(ms){var nt=$('em_txt').value.trim();if(!nt){toast('메모 내용을 넣어 주세요.');return}var k=+ms.getAttribute('data-ems');S.em=null;var mm=S.open.memos[k];var keep=mm;
@@ -325,7 +341,7 @@ document.addEventListener('click',function(ev){
  if(el.id==='go'){login(false);return}
 });
 $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')login(false)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('modal').classList.contains('on'))closeEd()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('modal').classList.contains('on')){if(S.open)tryClose();else closeEd()}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S.pw&&!S.open)load()});
 setInterval(function(){if(S.pw&&!S.open&&document.visibilityState==='visible')load()},45000);
 rpc('ping',['-'],function(){},function(){});
