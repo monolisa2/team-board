@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>인력효율화 - 일정 보드</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>인사관리실 일정 보드</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 @font-face{font-family:'Presentation';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2404@1.0/Freesentation-3Light.woff2') format('woff2');font-weight:300;font-display:swap}
 @font-face{font-family:'Presentation';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2404@1.0/Freesentation-4Regular.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -8,7 +8,7 @@
 @font-face{font-family:'Presentation';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2404@1.0/Freesentation-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Presentation';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2404@1.0/Freesentation-8ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
 
-:root{color-scheme:light;--bg:#ffffff;--fg:#111827;--line:#d1d5db;--line2:#e5e7eb;--c-n:#0060a8;--c-p:#00796b;--c-o:#c2410c;--c-a:#6a1b9a;--c-b:#2e7d32;--c-c:#c62828;--c-e:#334155;--warn:#9a3412;--ok:#15803d;--acc:#5a9e14;--danger:#c62828;--nav:#fff3b0;--nav2:#d4a300;--navtx:#3b2f00}
+:root{color-scheme:light;--bg:#ffffff;--fg:#111827;--line:#d1d5db;--line2:#e5e7eb;--c-n:#0060a8;--c-p:#00796b;--c-o:#c2410c;--c-a:#6a1b9a;--c-b:#2e7d32;--c-c:#c62828;--c-e:#334155;--warn:#9a3412;--ok:#15803d;--acc:#5a9e14;--danger:#c62828;--nav:#ece6fb;--nav2:#8b74d0;--navtx:#2e2152}
 *{box-sizing:border-box;border-radius:0!important}
 html{background:var(--bg);color:var(--fg);font:16px/1.65 "Presentation","Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all}
 body{margin:0;padding:0 0 80px}
@@ -26,8 +26,8 @@ label.f{display:block;font-size:13px;color:var(--fg);margin:12px 0 4px;font-weig
 .hd .s{font-size:12px;color:var(--fg);margin-top:2px}
 .hd .acts{display:flex;gap:6px;flex-wrap:wrap}
 .hd .btn{background:#fff;border:1px solid var(--nav2);color:var(--fg);border-radius:99px!important;padding:7px 15px}
-.hd .btn:hover{background:#fffbe0}
-.hd .btn.pri{background:var(--fg);border-color:var(--fg);color:#fff3b0}
+.hd .btn:hover{background:#f6f3fe}
+.hd .btn.pri{background:#4b3a8c;border-color:#4b3a8c;color:#fff}
 .mainc{padding:0 24px}
 .sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:2px solid var(--fg);margin-bottom:0}
 .sum>div{padding:14px 16px 12px 0;border-right:1px solid var(--line);padding-left:16px}
@@ -52,7 +52,7 @@ label.f{display:block;font-size:13px;color:var(--fg);margin:12px 0 4px;font-weig
 .date small.su{color:#c62828}.date small.sa{color:#1d4ed8}
 .rail,.dot{display:none}
 .card{background:transparent;border:0;padding:10px 0;cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:10px}
-.card:hover{background:#fffbe6}
+.card:hover{background:#f6f3fe}
 .card.done .t{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--ok)}
 .ck{width:20px;height:20px;border:2px solid var(--fg);background:#fff;cursor:pointer;margin-top:3px;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
 .ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -105,7 +105,7 @@ label.f{display:block;font-size:13px;color:var(--fg);margin:12px 0 4px;font-weig
 .wl .dd{min-width:48px;color:var(--fg)}.wl .dd b{display:block}.wl .dd small{display:block;font-size:12px;color:var(--fg);font-weight:700}.wl .dd small.near{color:var(--danger);font-weight:800}
 .wl .tt{font-weight:800;font-size:13px;color:var(--fg)}.wl .tt i{display:inline-block;width:8px;height:8px;margin-right:5px}
 .wl .ww{color:var(--warn);margin-top:2px;line-height:1.45;font-weight:700}
-.flash{background:#ffe680!important}
+.flash{background:#ddd2fb!important}
 @media(min-width:1100px){.lay{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0;align-items:start}.mainc{padding:0 28px 0 24px;border-right:1px solid var(--line)}.side{margin:0;padding:0 24px;position:sticky;top:0;max-height:100vh;overflow:auto}.sbox:first-child{border-top:0}}
 @media(min-width:2200px){.lay{grid-template-columns:minmax(0,1fr) 760px}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}.sbox:first-child,.sbox{border-top:0}}
 @media(max-width:700px){.sum{grid-template-columns:1fr 1fr}.sum>div{border-right:0;border-bottom:1px solid var(--line);padding-left:0}.mainc{padding:0 14px}.side{margin:20px 14px 0}.hd{padding:12px 14px}.row{grid-template-columns:52px 1fr;gap:8px}.date small{display:block;margin-left:0}.hd .btn{padding:5px 9px;font-size:12px}}
@@ -140,7 +140,7 @@ label.f{font-size:14px}
 
 .lmo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;background:var(--nav);border-bottom:2px solid var(--nav2);padding:8px 10px;margin-top:16px}
 .lmo span{font-size:13.5px;font-weight:500}
-.row.long{background:#fffdf0}
+.row.long{background:#faf8ff}
 .row.long .date small.lft{color:var(--warn);font-weight:700;margin-top:2px}
 .pill.mc{color:var(--fg);font-weight:600}
 .lastmemo.nm{border-left-style:dashed}
@@ -155,7 +155,7 @@ label.f{font-size:14px}
 </style></head><body>
 
 <div id="login" class="login" style="display:none">
- <h1 style="font-size:20px;margin:0 0 4px">인력효율화 - 일정 보드</h1>
+ <h1 style="font-size:20px;margin:0 0 4px">인사관리실 일정 보드</h1>
  <div style="font-size:13px;color:var(--fg);margin-bottom:16px">관계자 전용</div>
  <label class="f">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
  <label class="f">이름 (수정 기록에 표시)</label><input id="nm" type="text" placeholder="예 : 신민철">
@@ -166,7 +166,7 @@ label.f{font-size:14px}
 
 <div id="app" style="display:none">
  <div class="hd">
-  <div><h1>인력효율화 - 일정 보드</h1><div class="s" id="sync"></div></div>
+  <div><h1>인사관리실 일정 보드</h1><div class="s" id="sync"></div></div>
   <div class="acts"><button class="btn pri" id="addBtn">+ 일정 추가</button><button class="btn" id="refBtn">새로고침</button><button class="btn" id="pwBtn">비밀번호 변경</button><button class="btn" id="outBtn">나가기</button></div>
  </div>
  <div class="lay"><div class="mainc">
