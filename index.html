@@ -233,7 +233,7 @@ function render(){summary();chips();
    h+='<div class="row long"><div class="date">'+md(x.date)+'<small class="rg">~ '+md(x.end)+' ('+wd(x.end)+')</small><small class="rg lft">'+st+'</small></div>'+
    '<div class="card'+(x.done?' done':'')+'" style="--tc:var('+tr.c+')" data-id="'+x.id+'"><button class="ck'+(x.done?' on':'')+'" data-ck="'+x.id+'" title="완료 처리">'+(x.done?'✓':'')+'</button><div>'+
    '<div class="k"><span class="pill">'+tr.l+'</span><span class="pill mc">메모 '+ms.length+'개</span></div><div class="t">'+esc(x.title)+'</div>'+(x.sub?'<div class="sub">'+esc(x.sub)+'</div>':'')+(x.warn?'<div class="wbox"><b>주의</b>'+esc(x.warn)+'</div>':'')+
-   (lm?'<div class="lastmemo">'+esc(lm.text)+' <span class="k">('+esc(lm.by)+' '+esc((lm.at||'').slice(5))+')</span></div>':'<div class="lastmemo nm">아직 메모가 없어요. 눌러서 진행 상황을 남겨 주세요.</div>')+'</div></div></div>'});
+   (lm?'<div class="lastmemo">'+esc(lm.text)+' <span class="k">('+esc(lm.by)+' '+esc((lm.at||'').slice(5))+')</span></div>':'')+'</div></div></div>'});
   h+='<div class="month">일정</div>'}
  it.forEach(function(x){
   var mm=(x.date||'').slice(0,7);
