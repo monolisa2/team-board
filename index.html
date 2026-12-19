@@ -145,8 +145,11 @@ label.f{font-size:14px}
 .pill.mc{color:var(--fg);font-weight:600}
 .lastmemo.nm{border-left-style:dashed}
 
-.card>div>.k{display:inline;margin-right:4px}
-.card>div>.t{display:inline;margin-top:0}
+.card>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-content:start}
+.card>div>*{grid-column:1/-1}
+.card>div>.t{grid-column:1;grid-row:1;display:block;margin-top:0}
+.card>div>.k{grid-column:2;grid-row:1;text-align:right;white-space:nowrap;padding-top:3px}
+.card>div>.k .pill:last-child{margin-right:0}
 .card>div>.sub,.card>div>.wbox{margin-top:5px}
 </style></head><body>
 
