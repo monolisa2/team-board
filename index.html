@@ -220,6 +220,20 @@ label.f{font-size:14px}
 .cka{display:flex;gap:6px;margin-top:8px}
 .cki .mb{border:0;background:transparent;color:#3f3f46;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;padding:2px 6px}
 @media(max-width:700px){.gr{grid-template-columns:150px minmax(0,1fr)}.gl{font-size:12.5px}.vt{margin-left:0}}
+
+/* 글자 크기 조정 : 아래 글자 +1, 위 큰 글자 -1단계 */
+.sum .v{font-size:23px}.hd h1{font-size:21px}
+.sum .l,.sum .x{font-size:15px}
+.chip{font-size:15.5px}.vb{font-size:14.5px}
+.t{font-size:18px}.sub,.wbox{font-size:16px}.k,.pill{font-size:14px}.date{font-size:17px}.date small{font-size:14.5px}
+.month{font-size:17px}.today{font-size:15px}.lastmemo{font-size:15px}.chgl{font-size:14.5px}
+.wkc h4{font-size:16px}.wkc h4 small{font-size:14px}.wi{font-size:15px}.wi em{font-size:13.5px}.wkc .none{font-size:14.5px}
+.gl{font-size:14.5px}.wt{font-size:13px}.gg{font-size:15.5px}
+.ci{font-size:14px}.cln{font-size:13.5px}.cki{font-size:15.5px}
+.sbox h3{font-size:16.5px}.cmo{font-size:15.5px}.cal{font-size:15px}.cal .w{font-size:14px}
+.wl{font-size:15px}.wl .tt{font-size:15.5px}.wl .dd small{font-size:14px}
+.rc{font-size:14.5px}.rc .rm{font-size:13.5px}
+.lmo span{font-size:14.5px}
 </style></head><body>
 
 <div id="login" class="login" style="display:none">
@@ -341,7 +355,7 @@ function weekHtml(){var t=todayStr(),p=t.split('-'),n=new Date(+p[0],+p[1]-1,+p[
  var li=function(x){var tr=TR[x.track]||TR.e;return '<div class="wi" data-go="'+x.id+'"><b>'+md(x.date)+' '+wd(x.date)+'</b><span>'+esc(x.title)+(x.end?' <small>(~'+md(x.end)+')</small>':'')+'</span><em style="color:var('+tr.c+')">'+tr.l+'</em></div>'};
  var col=function(cls,tt,sub,arr){return '<div class="wkc '+cls+'"><h4>'+tt+'<small>'+sub+'</small></h4>'+(arr.length?arr.map(li).join(''):'<div class="none">일정 없음</div>')+'</div>'};
  var h='<div class="wkbox">';if(late.length)h+=col('late','밀린 일',late.length+'건',late);
- h+=col('',wkend?'다음 주':'이번 주',md(w1s)+' ~ '+md(w1e),in1)+col('',wkend?'그다음 주':'다음 주',md(w2s)+' ~ '+md(w2e),in2);return h+'</div>'}
+ h+=col('',wkend?'차주':'이번 주',md(w1s)+' ~ '+md(w1e),in1)+col('',wkend?'차차주':'차주',md(w2s)+' ~ '+md(w2e),in2);return h+'</div>'}
 function ganttHtml(it){var t=todayStr(),ds=it.map(function(x){return x.date}).sort(),es=it.map(function(x){return x.end||x.date}).sort();
  var pa=function(s){var q=s.split('-');return new Date(+q[0],+q[1]-1,+q[2])};
  var A=pa(ds[0]),B=pa(es[es.length-1]);A.setDate(A.getDate()-((A.getDay()+6)%7));B.setDate(B.getDate()+7);
